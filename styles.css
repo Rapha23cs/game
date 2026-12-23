@@ -19,9 +19,11 @@
 
 /* Themes */
 [data-theme="dark"] {
+  color-scheme: dark;
   --bg-base: #070b14;
   --bg-elevated: rgba(15, 23, 42, 0.68);
   --bg-elevated-strong: rgba(20, 30, 54, 0.88);
+  --bg-select: #141e36;
   --bg-card-hover: rgba(30, 41, 59, 0.82);
   --border-subtle: rgba(148, 163, 184, 0.16);
   --border-strong: rgba(148, 163, 184, 0.3);
@@ -45,9 +47,11 @@
 }
 
 [data-theme="ocean"] {
+  color-scheme: dark;
   --bg-base: #04131c;
   --bg-elevated: rgba(8, 34, 49, 0.72);
   --bg-elevated-strong: rgba(11, 44, 63, 0.9);
+  --bg-select: #0b2c3f;
   --bg-card-hover: rgba(16, 57, 80, 0.85);
   --border-subtle: rgba(103, 232, 249, 0.16);
   --border-strong: rgba(103, 232, 249, 0.32);
@@ -71,9 +75,11 @@
 }
 
 [data-theme="light"] {
+  color-scheme: light;
   --bg-base: #f1f5f9;
   --bg-elevated: rgba(255, 255, 255, 0.82);
   --bg-elevated-strong: rgba(255, 255, 255, 0.96);
+  --bg-select: #ffffff;
   --bg-card-hover: rgba(255, 255, 255, 1);
   --border-subtle: rgba(15, 23, 42, 0.1);
   --border-strong: rgba(15, 23, 42, 0.2);
@@ -130,6 +136,26 @@ input,
 select {
   font-family: inherit;
   color: inherit;
+}
+
+select {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background-color: var(--bg-select);
+  color: var(--text-primary);
+  outline: none;
+  cursor: pointer;
+  transition: border-color var(--transition-fast);
+}
+
+select:focus {
+  border-color: var(--accent);
+}
+
+select option {
+  background-color: var(--bg-select);
+  color: var(--text-primary);
 }
 
 .mono {
@@ -1552,13 +1578,11 @@ select {
   outline: none;
 }
 
-.atlas-controls select,
-.settings-grid select,
 .settings-grid input[type="text"] {
   padding: 10px 12px;
   border-radius: 10px;
   border: 1px solid var(--border-strong);
-  background: var(--bg-elevated-strong);
+  background: var(--bg-select);
   outline: none;
 }
 
