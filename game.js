@@ -162,11 +162,15 @@
     const signupTab = $("tab-auth-signup");
     const forgotBtn = $("btn-forgot-password");
     const statusText = $("settings-cloud-status");
+    const headerLogoutBtn = $("btn-header-logout");
+    const settingsLogoutBtn = $("btn-settings-logout");
 
     if (user) {
       const isAnon = Boolean(user.is_anonymous);
       setSyncIndicator("syncing", "Sincronizando...");
       localStorage.setItem("geocapital_auth_seen", "1");
+      if (headerLogoutBtn) headerLogoutBtn.classList.remove("hidden");
+      if (settingsLogoutBtn) settingsLogoutBtn.classList.remove("hidden");
 
       if (isAnon) {
         if (guestPanel) guestPanel.classList.remove("hidden");
@@ -219,6 +223,8 @@
       }
     } else {
       setSyncIndicator("offline", "Entrar");
+      if (headerLogoutBtn) headerLogoutBtn.classList.add("hidden");
+      if (settingsLogoutBtn) settingsLogoutBtn.classList.add("hidden");
       if (guestPanel) guestPanel.classList.remove("hidden");
       if (userPanel) userPanel.classList.add("hidden");
       if (guestBanner) guestBanner.classList.add("hidden");
@@ -1980,7 +1986,6 @@
     };
 
     $("btn-cloud-auth").addEventListener("click", openAuthModal);
-    $("btn-settings-cloud").addEventListener("click", openAuthModal);
     $("btn-close-auth").addEventListener("click", closeAuthModal);
     $("auth-modal").addEventListener("click", (e) => {
       if (e.target === $("auth-modal")) closeAuthModal();
@@ -2125,15 +2130,24 @@
       }
     });
 
-    $("btn-auth-logout").addEventListener("click", async () => {
+    const performLogout = async () => {
       try {
+        if (mpState.room) {
+          leaveMpRoom();
+        }
         await window.GeoCloud.signOut();
         localStorage.removeItem("geocapital_auth_seen");
         window.SoundFX.click();
+        openAuthModal();
       } catch (err) {
-        alert("Erro ao sair: " + (err?.message || err));
+        alert("Erro ao encerrar sessão: " + (err?.message || err));
       }
-    });
+    };
+
+    $("btn-auth-logout").addEventListener("click", performLogout);
+    $("btn-guest-logout").addEventListener("click", performLogout);
+    $("btn-header-logout").addEventListener("click", performLogout);
+    $("btn-settings-logout").addEventListener("click", performLogout);
   }
 
   // ==================== INIT ====================

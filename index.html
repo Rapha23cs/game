@@ -95,9 +95,12 @@
           <span class="player-rank-name" id="header-rank">Turista</span>
           <span class="player-xp mono" id="header-xp">0 XP</span>
         </div>
-        <button class="sync-pill-btn" id="btn-cloud-auth" title="Sincronizar progresso na nuvem (Supabase)">
+        <button class="sync-pill-btn" id="btn-cloud-auth" title="Conta / Login">
           <span class="sync-dot" id="sync-dot"></span>
-          <span id="sync-label">Nuvem</span>
+          <span id="sync-label">Entrar</span>
+        </button>
+        <button class="logout-pill-btn hidden" id="btn-header-logout" title="Encerrar Sessão">
+          Encerrar Sessão
         </button>
         <button class="sound-toggle-btn" id="quick-sound-btn" title="Alternar Som" aria-label="Alternar Som">
           <svg id="sound-icon-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -728,11 +731,11 @@
             <div>
               <h3>Conta &amp; Persistência (Supabase)</h3>
               <p class="muted small" id="settings-cloud-status">
-                Conecte uma conta para salvar seu progresso na nuvem e competir no Ranking Global.
+                Entre com uma conta ou como visitante para salvar na nuvem e jogar online.
               </p>
             </div>
             <div class="danger-actions">
-              <button class="btn btn-primary" id="btn-settings-cloud">Conectar / Gerenciar Conta</button>
+              <button class="btn btn-secondary hidden" id="btn-settings-logout">Encerrar Sessão</button>
               <button class="btn btn-secondary" id="btn-reset-leaderboard">Limpar Suas Partidas</button>
               <button class="btn btn-danger" id="btn-reset-all">Resetar Todo o Progresso</button>
             </div>
@@ -756,7 +759,10 @@
       <!-- Logged Out / Guest State -->
       <div id="auth-guest-panel">
         <div class="auth-feedback ok hidden" id="auth-guest-banner" style="margin-bottom:14px;">
-          ☁️ Conectado como <strong>Visitante Online</strong> — você já pode jogar Campanha, Ranking e Multiplayer. Vincule um e-mail abaixo se quiser proteger sua conta.
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+            <span>☁️ Sessão ativa como <strong>Visitante Online</strong>. Vincule um e-mail abaixo se quiser salvar entre dispositivos.</span>
+            <button type="button" class="btn btn-danger" id="btn-guest-logout" style="padding:6px 12px; font-size:0.8rem;">Encerrar Sessão</button>
+          </div>
         </div>
 
         <!-- Visitor Quick Entry Box (shown when logged out) -->
@@ -807,7 +813,7 @@
         </div>
         <div class="auth-user-actions">
           <button type="button" class="btn btn-secondary" id="btn-force-sync">Sincronizar Agora</button>
-          <button type="button" class="btn btn-danger" id="btn-auth-logout">Sair da Conta</button>
+          <button type="button" class="btn btn-danger" id="btn-auth-logout">Encerrar Sessão</button>
         </div>
       </div>
     </div>
