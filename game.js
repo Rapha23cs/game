@@ -157,26 +157,35 @@
     const guestPanel = $("auth-guest-panel");
     const userPanel = $("auth-user-panel");
     const guestBanner = $("auth-guest-banner");
+    const visitorBox = $("auth-visitor-box");
+    const authDivider = $("auth-divider");
     const signupTab = $("tab-auth-signup");
+    const forgotBtn = $("btn-forgot-password");
     const statusText = $("settings-cloud-status");
 
     if (user) {
       const isAnon = Boolean(user.is_anonymous);
       setSyncIndicator("syncing", "Sincronizando...");
+      localStorage.setItem("geocapital_auth_seen", "1");
 
       if (isAnon) {
         if (guestPanel) guestPanel.classList.remove("hidden");
         if (userPanel) userPanel.classList.add("hidden");
         if (guestBanner) guestBanner.classList.remove("hidden");
+        if (visitorBox) visitorBox.classList.add("hidden");
+        if (authDivider) authDivider.classList.add("hidden");
         if (signupTab) signupTab.textContent = "Vincular E-mail";
+        if (forgotBtn) forgotBtn.classList.toggle("hidden", authMode !== "login");
         if (statusText) {
           statusText.textContent =
-            "Conectado como Visitante na Nuvem (Supabase). Vincule um e-mail para proteger sua conta entre dispositivos.";
+            "Conectado como Visitante Online (Supabase). Vincule um e-mail para proteger sua conta entre dispositivos.";
         }
       } else {
         if (guestPanel) guestPanel.classList.add("hidden");
         if (userPanel) userPanel.classList.remove("hidden");
         if (guestBanner) guestBanner.classList.add("hidden");
+        if (visitorBox) visitorBox.classList.add("hidden");
+        if (authDivider) authDivider.classList.add("hidden");
         if (signupTab) signupTab.textContent = "Criar Conta";
         if ($("auth-user-email")) $("auth-user-email").textContent = user.email || user.id;
         if (statusText) {
@@ -213,10 +222,28 @@
       if (guestPanel) guestPanel.classList.remove("hidden");
       if (userPanel) userPanel.classList.add("hidden");
       if (guestBanner) guestBanner.classList.add("hidden");
+      if (visitorBox) visitorBox.classList.remove("hidden");
+      if (authDivider) authDivider.classList.remove("hidden");
       if (signupTab) signupTab.textContent = "Criar Conta";
+      if (forgotBtn) forgotBtn.classList.toggle("hidden", authMode !== "login");
       if (statusText) {
         statusText.textContent =
-          "Conecte uma conta para salvar seu progresso na nuvem e competir no Ranking Global.";
+          "Entre com uma conta para salvar na nuvem ou jogue como Visitante (inclusive no Multiplayer Online).";
+      }
+
+      // If invited directly to a room, auto-join as visitor immediately
+      if (pendingRoomInvite) {
+        const inviteCode = pendingRoomInvite;
+        pendingRoomInvite = null;
+        switchView("multiplayer");
+        joinMpRoom(inviteCode);
+        return;
+      }
+
+      // Show Login / Visitor portal on first visit
+      if (!localStorage.getItem("geocapital_auth_seen")) {
+        if ($("auth-nickname")) $("auth-nickname").value = state.settings.nickname || "Explorador";
+        if ($("auth-modal")) $("auth-modal").classList.remove("hidden");
       }
     }
   }
@@ -1942,11 +1969,13 @@
     const openAuthModal = () => {
       window.SoundFX.click();
       $("auth-feedback").classList.add("hidden");
+      if ($("auth-nickname")) $("auth-nickname").value = state.settings.nickname || "Explorador";
       updateAuthSubmitLabel();
       $("auth-modal").classList.remove("hidden");
     };
 
     const closeAuthModal = () => {
+      localStorage.setItem("geocapital_auth_seen", "1");
       $("auth-modal").classList.add("hidden");
     };
 
@@ -1955,6 +1984,32 @@
     $("btn-close-auth").addEventListener("click", closeAuthModal);
     $("auth-modal").addEventListener("click", (e) => {
       if (e.target === $("auth-modal")) closeAuthModal();
+    });
+
+    $("btn-enter-guest").addEventListener("click", async () => {
+      const btn = $("btn-enter-guest");
+      const nickInput = $("auth-nickname").value.trim();
+      if (nickInput) {
+        state.settings.nickname = nickInput;
+        saveState(false);
+        applySettingsToUI();
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Conectando visitante...";
+      try {
+        if (window.GeoCloud && window.GeoCloud.isAvailable() && !window.GeoCloud.getUser()) {
+          await window.GeoCloud.signInAsGuest();
+        }
+        closeAuthModal();
+        window.SoundFX.click();
+      } catch (err) {
+        // Fallback: still allow playing locally even if offline
+        closeAuthModal();
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = "🧭 Entrar como Visitante (Solo &amp; Online)";
+      }
     });
 
     const updateAuthSubmitLabel = () => {
@@ -1966,7 +2021,30 @@
           : isAnon
           ? "Vincular E-mail e Salvar"
           : "Criar Conta e Sincronizar";
+      $("btn-forgot-password").classList.toggle("hidden", authMode !== "login");
     };
+
+    $("btn-forgot-password").addEventListener("click", async () => {
+      const email = $("auth-email").value.trim();
+      const fb = $("auth-feedback");
+      if (!email) {
+        fb.className = "auth-feedback err";
+        fb.textContent = "Digite seu e-mail acima primeiro para recuperar a senha.";
+        fb.classList.remove("hidden");
+        $("auth-email").focus();
+        return;
+      }
+      try {
+        await window.GeoCloud.resetPassword(email);
+        fb.className = "auth-feedback ok";
+        fb.textContent = "E-mail de recuperação enviado! Confira sua caixa de entrada.";
+        fb.classList.remove("hidden");
+      } catch (err) {
+        fb.className = "auth-feedback err";
+        fb.textContent = err?.message || "Erro ao enviar e-mail de recuperação.";
+        fb.classList.remove("hidden");
+      }
+    });
 
     document.querySelectorAll(".auth-tab").forEach((tab) => {
       tab.addEventListener("click", () => {
@@ -2050,7 +2128,7 @@
     $("btn-auth-logout").addEventListener("click", async () => {
       try {
         await window.GeoCloud.signOut();
-        closeAuthModal();
+        localStorage.removeItem("geocapital_auth_seen");
         window.SoundFX.click();
       } catch (err) {
         alert("Erro ao sair: " + (err?.message || err));

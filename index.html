@@ -742,13 +742,13 @@
     </main>
   </div>
 
-  <!-- Cloud Auth Modal -->
+  <!-- Cloud Auth & Visitor Portal Modal -->
   <div class="modal-backdrop hidden" id="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
     <div class="modal-card glass">
       <div class="modal-head">
         <div>
-          <span class="badge badge-accent">☁️ Persistência Supabase</span>
-          <h3 id="auth-modal-title">Salvar Progresso na Nuvem</h3>
+          <span class="badge badge-accent">🔐 Conta &amp; Visitante</span>
+          <h3 id="auth-modal-title">Entrar no GeoCapital</h3>
         </div>
         <button type="button" class="sound-toggle-btn" id="btn-close-auth" aria-label="Fechar">✕</button>
       </div>
@@ -756,8 +756,24 @@
       <!-- Logged Out / Guest State -->
       <div id="auth-guest-panel">
         <div class="auth-feedback ok hidden" id="auth-guest-banner" style="margin-bottom:14px;">
-          ☁️ Você já está conectado como <strong>Visitante na Nuvem</strong>. Vincule um e-mail para acessar seu progresso em outros dispositivos.
+          ☁️ Conectado como <strong>Visitante Online</strong> — você já pode jogar Campanha, Ranking e Multiplayer. Vincule um e-mail abaixo se quiser proteger sua conta.
         </div>
+
+        <!-- Visitor Quick Entry Box (shown when logged out) -->
+        <div id="auth-visitor-box" class="auth-visitor-box">
+          <div class="auth-field" style="margin-bottom:10px;">
+            <label for="auth-nickname">Seu Apelido de Explorador</label>
+            <input type="text" id="auth-nickname" maxlength="20" placeholder="Explorador" />
+          </div>
+          <button type="button" class="btn btn-secondary btn-lg" id="btn-enter-guest" style="width:100%;">
+            🧭 Entrar como Visitante (Solo &amp; Online)
+          </button>
+          <p class="muted small" style="margin-top:6px; text-align:center;">
+            Acesso imediato ao Multiplayer Online e Ranking sem precisar de senha.
+          </p>
+        </div>
+
+        <div class="auth-divider" id="auth-divider"><span>ou acesse sua conta permanente</span></div>
 
         <div class="auth-tabs">
           <button type="button" class="auth-tab active" data-auth-mode="login">Entrar</button>
@@ -775,16 +791,17 @@
           </div>
           <div class="auth-feedback hidden" id="auth-feedback"></div>
           <button type="submit" class="btn btn-primary btn-lg" id="btn-auth-submit">Entrar e Sincronizar</button>
+          <button type="button" class="auth-link-btn" id="btn-forgot-password">Esqueci minha senha</button>
         </form>
-        <p class="muted small" style="margin-top:12px;">
+        <p class="muted small" style="margin-top:10px;">
           Seu progresso atual (XP, estrelas e países dominados) é preservado automaticamente.
         </p>
       </div>
 
-      <!-- Logged In State -->
+      <!-- Logged In Permanent State -->
       <div id="auth-user-panel" class="hidden">
         <div class="auth-user-box">
-          <p class="small muted">Conta conectada:</p>
+          <p class="small muted">Conta permanente conectada:</p>
           <strong id="auth-user-email" class="mono"></strong>
           <p class="small muted" id="auth-last-sync" style="margin-top:6px;">Sincronizado com o banco de dados.</p>
         </div>

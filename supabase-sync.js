@@ -24,14 +24,6 @@ window.GeoCloud = (() => {
       const { data } = await sb.auth.getSession();
       currentUser = data?.session?.user || null;
 
-      // Auto-sign in anonymously so every visitor has cloud persistence immediately
-      if (!currentUser) {
-        const { data: anonData, error: anonErr } = await sb.auth.signInAnonymously();
-        if (!anonErr && anonData?.user) {
-          currentUser = anonData.user;
-        }
-      }
-
       if (onAuthChanged) await onAuthChanged(currentUser);
 
       sb.auth.onAuthStateChange(async (_event, session) => {
@@ -111,6 +103,15 @@ window.GeoCloud = (() => {
     const { error } = await sb.auth.signOut();
     if (error) throw error;
     currentUser = null;
+  }
+
+  async function resetPassword(email) {
+    const sb = getClient();
+    if (!sb) throw new Error("SDK do Supabase indisponível.");
+    const { error } = await sb.auth.resetPasswordForEmail(email, {
+      redirectTo: `${window.location.origin}${window.location.pathname}`
+    });
+    if (error) throw error;
   }
 
   async function fetchProfile(userId) {
@@ -365,6 +366,7 @@ window.GeoCloud = (() => {
     linkGuestAccount,
     signIn,
     signOut,
+    resetPassword,
     fetchProfile,
     upsertProfile,
     insertRun,
