@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GeoCapital — Jogo das Capitais & Bandeiras</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Ambient Background Layers -->
+  <div class="bg-ambient" aria-hidden="true">
+    <div class="bg-orb bg-orb-1"></div>
+    <div class="bg-orb bg-orb-2"></div>
+    <div class="bg-orb bg-orb-3"></div>
+    <div class="bg-grid"></div>
+  </div>
+
+  <!-- Confetti Overlay Canvas -->
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Floating Points Container -->
+  <div id="floating-fx" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- Top Navigation Bar -->
+    <header class="topbar glass">
+      <div class="brand" id="brand-home" role="button" tabindex="0" title="Ir para Níveis">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none">
+            <circle cx="16" cy="16" r="13" stroke="currentColor" stroke-width="2.2" />
+            <ellipse cx="16" cy="16" rx="6" ry="13" stroke="currentColor" stroke-width="1.8" />
+            <path d="M4 12h24M4 20h24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+            <circle cx="23" cy="9" r="3" fill="var(--accent)" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">GeoCapital</span>
+          <span class="brand-tag">Atlas &amp; Bandeiras</span>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Navegação principal">
+        <button class="nav-tab active" data-view="levels">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="5 3 19 12 5 21 5 3"></polygon>
+          </svg>
+          <span>Níveis</span>
+        </button>
+        <button class="nav-tab" data-view="multiplayer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+          </svg>
+          <span>Multiplayer</span>
+        </button>
+        <button class="nav-tab" data-view="ranking">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
+            <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
+            <path d="M4 22h16"></path>
+            <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path>
+            <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path>
+            <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
+          </svg>
+          <span>Ranking</span>
+        </button>
+        <button class="nav-tab" data-view="atlas">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="2" y1="12" x2="22" y2="12"></line>
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+          </svg>
+          <span>Atlas</span>
+        </button>
+        <button class="nav-tab" data-view="settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+          <span>Configurações</span>
+        </button>
+      </nav>
+
+      <div class="player-pill" id="header-player-pill">
+        <span class="player-avatar" id="header-avatar">🧭</span>
+        <div class="player-meta">
+          <span class="player-rank-name" id="header-rank">Turista</span>
+          <span class="player-xp mono" id="header-xp">0 XP</span>
+        </div>
+        <button class="sync-pill-btn" id="btn-cloud-auth" title="Sincronizar progresso na nuvem (Supabase)">
+          <span class="sync-dot" id="sync-dot"></span>
+          <span id="sync-label">Nuvem</span>
+        </button>
+        <button class="sound-toggle-btn" id="quick-sound-btn" title="Alternar Som" aria-label="Alternar Som">
+          <svg id="sound-icon-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg id="sound-icon-off" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content Views -->
+    <main class="main-content">
+      <!-- ==================== VIEW: LEVELS (HOME) ==================== -->
+      <section id="view-levels" class="view active">
+        <div class="hero-banner glass">
+          <div class="hero-info">
+            <div class="hero-badge-row">
+              <span class="badge badge-accent" id="hero-rank-badge">Patente: Turista</span>
+              <span class="badge badge-subtle" id="hero-mastered-badge">0 / 150 Países Dominados</span>
+            </div>
+            <h1>Domine as Capitais do Mundo</h1>
+            <p class="hero-subtitle">
+              Avance por 6 níveis de dificuldade crescente, conquiste combos velozes, suba no ranking e colecione bandeiras de todo o planeta.
+            </p>
+            <div class="hero-actions">
+              <button class="btn btn-primary btn-lg" id="btn-continue-campaign">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                </svg>
+                <span>Continuar Nível 1</span>
+              </button>
+              <button class="btn btn-secondary btn-lg" id="btn-survival-mode">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path>
+                </svg>
+                <span>Sobrevivência</span>
+              </button>
+              <button class="btn btn-secondary btn-lg" id="btn-hero-multiplayer">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                  <circle cx="9" cy="7" r="4"></circle>
+                  <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                  <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                </svg>
+                <span>Duelo Online</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="hero-stats-grid">
+            <div class="stat-tile">
+              <span class="stat-label">Pontuação Total</span>
+              <span class="stat-value mono" id="stat-total-xp">0</span>
+            </div>
+            <div class="stat-tile">
+              <span class="stat-label">Recorde Partida</span>
+              <span class="stat-value mono" id="stat-best-score">0</span>
+            </div>
+            <div class="stat-tile">
+              <span class="stat-label">Maior Combo</span>
+              <span class="stat-value mono" id="stat-best-streak">0x</span>
+            </div>
+            <div class="stat-tile">
+              <span class="stat-label">Precisão</span>
+              <span class="stat-value mono" id="stat-accuracy">0%</span>
+            </div>
+            <div class="rank-progress-card">
+              <div class="rank-progress-head">
+                <span id="rank-next-label">Próxima patente: Mochileiro</span>
+                <span class="mono" id="rank-progress-pct">0%</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" id="rank-progress-fill" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-header">
+          <div>
+            <h2>Campanha por Níveis</h2>
+            <p class="muted">Cada nível reúne um grupo de 25 países progressivamente mais desafiadores.</p>
+          </div>
+          <div class="stars-summary glass-sm">
+            <span>⭐ <strong class="mono" id="total-stars-count">0</strong> / 18 Estrelas</span>
+          </div>
+        </div>
+
+        <div id="levels-grid" class="levels-grid">
+          <!-- Populated dynamically by game.js -->
+        </div>
+      </section>
+
+      <!-- ==================== VIEW: MULTIPLAYER ==================== -->
+      <section id="view-multiplayer" class="view">
+        <div class="section-header">
+          <div>
+            <h2>Multiplayer Online em Tempo Real</h2>
+            <p class="muted">Crie uma sala privada, envie o código ou link e duele ao vivo contra outros exploradores.</p>
+          </div>
+          <span class="badge badge-accent">⚡ Supabase Realtime</span>
+        </div>
+
+        <!-- Lobby State -->
+        <div id="mp-lobby" class="mp-lobby-grid">
+          <div class="glass panel">
+            <h3>Criar Nova Sala</h3>
+            <div class="setting-row">
+              <label for="mp-difficulty">Dificuldade</label>
+              <select id="mp-difficulty">
+                <option value="mixed">Misto Progressivo (Nv 1–6)</option>
+                <option value="1">Nível 1 — Explorador</option>
+                <option value="2">Nível 2 — Viajante</option>
+                <option value="3">Nível 3 — Navegador</option>
+                <option value="4">Nível 4 — Cartógrafo</option>
+                <option value="5">Nível 5 — Mestre Geógrafo</option>
+                <option value="6">Nível 6 — Grão-Mestre</option>
+              </select>
+            </div>
+            <div class="setting-row">
+              <label for="mp-question-count">Quantidade de Bandeiras</label>
+              <select id="mp-question-count">
+                <option value="5">5 Perguntas (Rápida)</option>
+                <option value="10" selected>10 Perguntas (Padrão)</option>
+                <option value="15">15 Perguntas (Longa)</option>
+              </select>
+            </div>
+            <div class="setting-row">
+              <label for="mp-timer">Tempo por Pergunta</label>
+              <select id="mp-timer">
+                <option value="10">10 segundos</option>
+                <option value="15" selected>15 segundos</option>
+                <option value="20">20 segundos</option>
+              </select>
+            </div>
+            <button class="btn btn-primary btn-lg" id="btn-mp-create" style="width:100%; margin-top:14px;">
+              Criar Sala Online
+            </button>
+          </div>
+
+          <div class="glass panel">
+            <h3>Entrar por Código</h3>
+            <form id="mp-join-form" class="mp-join-form">
+              <input
+                type="text"
+                id="mp-join-code"
+                maxlength="8"
+                placeholder="Ex: AB12CD"
+                aria-label="Código da sala"
+              />
+              <button type="submit" class="btn btn-primary" id="btn-mp-join">Entrar</button>
+            </form>
+            <div class="auth-feedback hidden" id="mp-lobby-error" style="margin-top:10px;"></div>
+
+            <div class="panel-head" style="margin-top:22px;">
+              <h3>Salas Abertas</h3>
+              <button type="button" class="filter-pill" id="btn-mp-refresh">Atualizar</button>
+            </div>
+            <div id="mp-open-rooms" class="mp-open-rooms">
+              <p class="muted small">Buscando salas abertas...</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Waiting Room State -->
+        <div id="mp-waiting" class="glass panel mp-room-card hidden">
+          <div class="mp-room-head">
+            <div>
+              <span class="badge badge-accent" id="mp-room-meta">10 Bandeiras · 15s</span>
+              <h3 style="margin-top:8px;">Sala <span class="mono accent" id="mp-room-code">------</span></h3>
+            </div>
+            <div class="mp-share-actions">
+              <button type="button" class="btn btn-secondary" id="btn-mp-copy-code">Copiar Código</button>
+              <button type="button" class="btn btn-secondary" id="btn-mp-copy-link">Copiar Link</button>
+              <button type="button" class="btn btn-danger" id="btn-mp-leave">Sair</button>
+            </div>
+          </div>
+
+          <div class="mp-players-wrap">
+            <h4>Jogadores na Sala (<span id="mp-player-count">0</span>)</h4>
+            <div id="mp-players-list" class="mp-players-list"></div>
+          </div>
+
+          <div class="mp-room-footer">
+            <p class="muted small" id="mp-waiting-hint">Aguardando jogadores ficarem prontos...</p>
+            <div class="mp-room-cta">
+              <button type="button" class="btn btn-secondary btn-lg" id="btn-mp-ready">Ficar Pronto ✓</button>
+              <button type="button" class="btn btn-primary btn-lg hidden" id="btn-mp-start">Iniciar Duelo →</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Podium State -->
+        <div id="mp-podium" class="glass summary-card hidden">
+          <div class="summary-stars">🏆</div>
+          <span class="badge badge-accent">Fim do Duelo Online</span>
+          <h2 id="mp-podium-title">Pódio da Partida</h2>
+          <p class="muted" id="mp-podium-subtitle">Resultado sincronizado em tempo real.</p>
+          <div id="mp-podium-list" class="mp-podium-list"></div>
+          <div class="summary-actions" style="margin-top:24px;">
+            <button type="button" class="btn btn-secondary" id="btn-mp-back-lobby">Voltar ao Lobby</button>
+            <button type="button" class="btn btn-primary" id="btn-mp-rematch">Voltar para a Sala (Revanche)</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW: GAMEPLAY ARENA ==================== -->
+      <section id="view-play" class="view">
+        <div class="arena-wrapper">
+          <!-- Top Game HUD -->
+          <div class="game-hud glass">
+            <div class="hud-left">
+              <button class="btn-icon-text" id="btn-exit-game" title="Sair da partida">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M19 12H5M12 19l-7-7 7-7"></path>
+                </svg>
+                <span>Sair</span>
+              </button>
+              <div class="hud-level-info">
+                <span class="hud-level-tag" id="hud-level-tag">Nível 1</span>
+                <span class="hud-q-counter mono" id="hud-q-counter">1 / 10</span>
+              </div>
+            </div>
+
+            <div class="hud-center">
+              <div class="lives-container" id="hud-lives" aria-label="Vidas restantes">
+                <!-- Hearts rendered dynamically -->
+              </div>
+            </div>
+
+            <div class="hud-right">
+              <div class="streak-pill" id="hud-streak-pill">
+                <span class="streak-flame">🔥</span>
+                <span class="mono" id="hud-streak">0</span>
+                <span class="streak-mult mono" id="hud-mult">x1.0</span>
+              </div>
+              <div class="score-pill">
+                <span class="score-label">PONTOS</span>
+                <span class="score-val mono" id="hud-score">0</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Progress & Timer Bar -->
+          <div class="arena-progress-row">
+            <div class="question-progress-track">
+              <div class="question-progress-fill" id="hud-progress-fill" style="width: 10%"></div>
+            </div>
+            <div class="timer-ring-wrap" id="timer-wrap">
+              <svg class="timer-ring" viewBox="0 0 48 48">
+                <circle class="timer-bg" cx="24" cy="24" r="20"></circle>
+                <circle class="timer-fg" id="timer-circle" cx="24" cy="24" r="20"></circle>
+              </svg>
+              <span class="timer-text mono" id="hud-timer">15</span>
+            </div>
+          </div>
+
+          <!-- Live Multiplayer Scoreboard Strip -->
+          <div class="mp-live-bar glass hidden" id="mp-live-bar"></div>
+
+          <!-- Main Question Card -->
+          <div class="question-stage">
+            <div class="question-card glass" id="question-card">
+              <div class="question-card-top">
+                <span class="continent-chip hidden" id="q-continent-chip">América do Sul</span>
+                <span class="difficulty-chip" id="q-difficulty-chip">Nível 1</span>
+              </div>
+
+              <div class="flag-showcase" id="flag-showcase">
+                <div class="flag-frame" id="flag-frame">
+                  <img id="q-flag-img" src="" alt="Bandeira do país" />
+                  <div id="q-flag-fallback" class="flag-fallback hidden"></div>
+                </div>
+              </div>
+
+              <div class="country-prompt">
+                <span class="prompt-eyebrow">Qual é a capital de</span>
+                <h2 class="country-title" id="q-country-name">Brasil</h2>
+              </div>
+
+              <!-- Hint Banner -->
+              <div class="hint-banner hidden" id="q-hint-banner">
+                <span class="hint-icon">💡</span>
+                <span id="q-hint-text"></span>
+              </div>
+
+              <!-- Answer Options (Multiple Choice) -->
+              <div class="options-grid" id="options-grid">
+                <!-- 4 buttons injected dynamically -->
+              </div>
+
+              <!-- Answer Input (Typing Mode) -->
+              <form class="typing-form hidden" id="typing-form" autocomplete="off">
+                <div class="typing-input-wrap">
+                  <input
+                    type="text"
+                    id="typing-input"
+                    placeholder="Digite o nome da capital..."
+                    aria-label="Digite o nome da capital"
+                  />
+                  <button type="submit" class="btn btn-primary" id="btn-submit-typing">
+                    Responder
+                  </button>
+                </div>
+                <p class="typing-tip muted">Acentos são opcionais. Pressione Enter para enviar.</p>
+              </form>
+
+              <!-- Lifelines & Next Action -->
+              <div class="card-footer-actions">
+                <div class="lifelines-group" id="lifelines-group">
+                  <button class="btn-lifeline" id="btn-lifeline-5050" title="Remover 2 opções incorretas">
+                    <span>⚡ 50/50</span>
+                    <span class="lifeline-count mono" id="count-5050">2</span>
+                  </button>
+                  <button class="btn-lifeline" id="btn-lifeline-hint" title="Ver dica geográfica">
+                    <span>💡 Dica</span>
+                    <span class="lifeline-count mono" id="count-hint">2</span>
+                  </button>
+                </div>
+
+                <div class="feedback-inline hidden" id="feedback-inline">
+                  <div class="feedback-msg" id="feedback-msg"></div>
+                  <button class="btn btn-primary" id="btn-next-question">
+                    <span>Próxima</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                      <path d="M5 12h14M12 5l7 7-7 7"></path>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW: ROUND SUMMARY ==================== -->
+      <section id="view-summary" class="view">
+        <div class="summary-card glass">
+          <div class="summary-stars" id="summary-stars" aria-label="Estrelas conquistadas">
+            <!-- Stars rendered dynamically -->
+          </div>
+          <span class="badge" id="summary-status-badge">Nível Concluído!</span>
+          <h2 id="summary-title">Excelente Trabalho!</h2>
+          <p class="muted" id="summary-subtitle">Você desbloqueou o próximo grupo de países.</p>
+
+          <div class="summary-stats-grid">
+            <div class="summary-stat">
+              <span class="stat-label">Pontuação</span>
+              <span class="stat-value mono accent" id="sum-score">0</span>
+            </div>
+            <div class="summary-stat">
+              <span class="stat-label">Acertos</span>
+              <span class="stat-value mono" id="sum-correct">0/10</span>
+            </div>
+            <div class="summary-stat">
+              <span class="stat-label">Precisão</span>
+              <span class="stat-value mono" id="sum-accuracy">0%</span>
+            </div>
+            <div class="summary-stat">
+              <span class="stat-label">Melhor Combo</span>
+              <span class="stat-value mono" id="sum-streak">0x</span>
+            </div>
+          </div>
+
+          <div class="rank-up-banner hidden" id="sum-rank-up">
+            <span class="rank-up-icon">🎖️</span>
+            <div>
+              <strong>Promoção de Patente!</strong>
+              <p id="sum-rank-up-text">Você alcançou a patente de Mochileiro!</p>
+            </div>
+          </div>
+
+          <div class="summary-review" id="summary-review">
+            <h3>Resumo da Partida</h3>
+            <div class="review-list" id="summary-review-list"></div>
+          </div>
+
+          <div class="summary-actions">
+            <button class="btn btn-secondary" id="btn-sum-levels">Voltar aos Níveis</button>
+            <button class="btn btn-secondary" id="btn-sum-retry">Jogar Novamente</button>
+            <button class="btn btn-primary" id="btn-sum-next">Próximo Nível →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW: RANKING ==================== -->
+      <section id="view-ranking" class="view">
+        <div class="section-header">
+          <div>
+            <h2>Sistema de Ranqueamento &amp; Hall da Fama</h2>
+            <p class="muted">Acompanhe sua patente global de XP e compare suas melhores partidas.</p>
+          </div>
+        </div>
+
+        <div class="ranking-layout">
+          <!-- Rank Ladder -->
+          <div class="glass panel">
+            <div class="panel-head">
+              <h3>Patentes de Carreira</h3>
+              <span class="badge badge-accent mono" id="ranking-your-xp">0 XP</span>
+            </div>
+            <div class="rank-ladder" id="rank-ladder">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+
+          <!-- Leaderboard -->
+          <div class="glass panel">
+            <div class="panel-head">
+              <h3>Placar Global (Supabase)</h3>
+              <div class="filter-pills">
+                <button class="filter-pill active" data-lb-filter="all">Global</button>
+                <button class="filter-pill" data-lb-filter="player">Suas Partidas</button>
+              </div>
+            </div>
+            <div class="leaderboard-list" id="leaderboard-list">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW: ATLAS ==================== -->
+      <section id="view-atlas" class="view">
+        <div class="section-header">
+          <div>
+            <h2>Atlas Mundial (<span id="atlas-total-count">150</span> Países)</h2>
+            <p class="muted">Explore todas as bandeiras, capitais, níveis de dificuldade e curiosidades.</p>
+          </div>
+          <label class="toggle-chip">
+            <input type="checkbox" id="atlas-hide-capitals" />
+            <span>Modo Estudo (Ocultar Capitais)</span>
+          </label>
+        </div>
+
+        <div class="atlas-controls glass-sm">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input type="search" id="atlas-search" placeholder="Buscar país ou capital..." />
+          </div>
+
+          <select id="atlas-level-filter" aria-label="Filtrar por nível">
+            <option value="all">Todos os Níveis</option>
+            <option value="1">Nível 1 — Explorador</option>
+            <option value="2">Nível 2 — Viajante</option>
+            <option value="3">Nível 3 — Navegador</option>
+            <option value="4">Nível 4 — Cartógrafo</option>
+            <option value="5">Nível 5 — Mestre Geógrafo</option>
+            <option value="6">Nível 6 — Grão-Mestre</option>
+          </select>
+
+          <select id="atlas-continent-filter" aria-label="Filtrar por continente">
+            <option value="all">Todos os Continentes</option>
+            <option value="América do Sul">América do Sul</option>
+            <option value="América do Norte e Central">América do Norte e Central</option>
+            <option value="Europa">Europa</option>
+            <option value="Ásia">Ásia</option>
+            <option value="África">África</option>
+            <option value="Oceania">Oceania</option>
+          </select>
+        </div>
+
+        <div class="atlas-grid" id="atlas-grid">
+          <!-- Populated dynamically -->
+        </div>
+      </section>
+
+      <!-- ==================== VIEW: SETTINGS ==================== -->
+      <section id="view-settings" class="view">
+        <div class="section-header">
+          <div>
+            <h2>Configurações</h2>
+            <p class="muted">Personalize perfil, áudio, dificuldade das partidas e aparência do jogo.</p>
+          </div>
+        </div>
+
+        <div class="settings-grid">
+          <!-- Profile -->
+          <div class="glass panel">
+            <h3>Perfil do Explorador</h3>
+            <div class="setting-row">
+              <label for="set-nickname">Seu Apelido no Ranking</label>
+              <input type="text" id="set-nickname" maxlength="20" placeholder="Explorador" />
+            </div>
+            <div class="setting-row">
+              <label>Avatar</label>
+              <div class="avatar-picker" id="avatar-picker">
+                <button type="button" class="avatar-opt" data-avatar="🧭">🧭</button>
+                <button type="button" class="avatar-opt" data-avatar="🌍">🌍</button>
+                <button type="button" class="avatar-opt" data-avatar="🚀">🚀</button>
+                <button type="button" class="avatar-opt" data-avatar="🦊">🦊</button>
+                <button type="button" class="avatar-opt" data-avatar="🦉">🦉</button>
+                <button type="button" class="avatar-opt" data-avatar="👑">👑</button>
+                <button type="button" class="avatar-opt" data-avatar="⚡">⚡</button>
+                <button type="button" class="avatar-opt" data-avatar="🗺️">🗺️</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Gameplay -->
+          <div class="glass panel">
+            <h3>Regras &amp; Jogabilidade</h3>
+            <div class="setting-row">
+              <div>
+                <strong>Modo de Resposta</strong>
+                <p class="muted small">Escolha entre 4 opções ou digitar a capital.</p>
+              </div>
+              <select id="set-input-mode">
+                <option value="choice">Múltipla Escolha (4 opções)</option>
+                <option value="typing">Digitação (Mais desafio)</option>
+              </select>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <strong>Tempo por Pergunta</strong>
+                <p class="muted small">Cronômetro regressivo em cada bandeira.</p>
+              </div>
+              <select id="set-timer">
+                <option value="10">Rápido (10s)</option>
+                <option value="15">Normal (15s)</option>
+                <option value="25">Relaxado (25s)</option>
+                <option value="0">Sem Limite de Tempo</option>
+              </select>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <strong>Vidas Iniciais</strong>
+                <p class="muted small">Erros permitidos antes de encerrar a partida.</p>
+              </div>
+              <select id="set-lives">
+                <option value="3">3 Vidas (Padrão)</option>
+                <option value="5">5 Vidas (Confortável)</option>
+                <option value="99">Infinitas (Modo Treino)</option>
+              </select>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <strong>Perguntas por Nível</strong>
+                <p class="muted small">Quantidade de países sorteados em cada partida.</p>
+              </div>
+              <select id="set-questions-per-round">
+                <option value="10">10 Países (Rápido)</option>
+                <option value="15">15 Países (Médio)</option>
+                <option value="25">25 Países (Nível Completo)</option>
+              </select>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <strong>Desbloquear Todos os Níveis</strong>
+                <p class="muted small">Permite jogar qualquer nível imediatamente.</p>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="set-unlock-all" />
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Audio & Visual -->
+          <div class="glass panel">
+            <h3>Áudio &amp; Visual</h3>
+            <div class="setting-row">
+              <div>
+                <strong>Efeitos Sonoros</strong>
+                <p class="muted small">Sons sintetizados de acerto, combo e vitória.</p>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="set-sound-enabled" />
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="setting-row">
+              <label for="set-volume">Volume dos Efeitos (<span id="set-volume-val" class="mono">60%</span>)</label>
+              <input type="range" id="set-volume" min="0" max="100" value="60" />
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <strong>Tema de Cores</strong>
+                <p class="muted small">Altere o estilo visual da interface.</p>
+              </div>
+              <select id="set-theme">
+                <option value="dark">Cosmos Escuro (Padrão)</option>
+                <option value="ocean">Oceano Profundo</option>
+                <option value="light">Claro Minimalista</option>
+              </select>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <strong>Mostrar Continente na Pergunta</strong>
+                <p class="muted small">Exibe o continente do país durante a rodada.</p>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="set-show-continent" />
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <strong>Reduzir Animações</strong>
+                <p class="muted small">Desativa confetes e movimentos intensos.</p>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="set-reduced-motion" />
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Data Management & Cloud -->
+          <div class="glass panel danger-panel">
+            <div>
+              <h3>Conta &amp; Persistência (Supabase)</h3>
+              <p class="muted small" id="settings-cloud-status">
+                Conecte uma conta para salvar seu progresso na nuvem e competir no Ranking Global.
+              </p>
+            </div>
+            <div class="danger-actions">
+              <button class="btn btn-primary" id="btn-settings-cloud">Conectar / Gerenciar Conta</button>
+              <button class="btn btn-secondary" id="btn-reset-leaderboard">Limpar Suas Partidas</button>
+              <button class="btn btn-danger" id="btn-reset-all">Resetar Todo o Progresso</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Cloud Auth Modal -->
+  <div class="modal-backdrop hidden" id="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+    <div class="modal-card glass">
+      <div class="modal-head">
+        <div>
+          <span class="badge badge-accent">☁️ Persistência Supabase</span>
+          <h3 id="auth-modal-title">Salvar Progresso na Nuvem</h3>
+        </div>
+        <button type="button" class="sound-toggle-btn" id="btn-close-auth" aria-label="Fechar">✕</button>
+      </div>
+
+      <!-- Logged Out / Guest State -->
+      <div id="auth-guest-panel">
+        <div class="auth-feedback ok hidden" id="auth-guest-banner" style="margin-bottom:14px;">
+          ☁️ Você já está conectado como <strong>Visitante na Nuvem</strong>. Vincule um e-mail para acessar seu progresso em outros dispositivos.
+        </div>
+
+        <div class="auth-tabs">
+          <button type="button" class="auth-tab active" data-auth-mode="login">Entrar</button>
+          <button type="button" class="auth-tab" data-auth-mode="signup" id="tab-auth-signup">Criar Conta</button>
+        </div>
+
+        <form id="auth-form" class="auth-form">
+          <div class="auth-field">
+            <label for="auth-email">E-mail</label>
+            <input type="email" id="auth-email" required placeholder="voce@exemplo.com" />
+          </div>
+          <div class="auth-field">
+            <label for="auth-password">Senha (mín. 6 caracteres)</label>
+            <input type="password" id="auth-password" required minlength="6" placeholder="••••••" />
+          </div>
+          <div class="auth-feedback hidden" id="auth-feedback"></div>
+          <button type="submit" class="btn btn-primary btn-lg" id="btn-auth-submit">Entrar e Sincronizar</button>
+        </form>
+        <p class="muted small" style="margin-top:12px;">
+          Seu progresso atual (XP, estrelas e países dominados) é preservado automaticamente.
+        </p>
+      </div>
+
+      <!-- Logged In State -->
+      <div id="auth-user-panel" class="hidden">
+        <div class="auth-user-box">
+          <p class="small muted">Conta conectada:</p>
+          <strong id="auth-user-email" class="mono"></strong>
+          <p class="small muted" id="auth-last-sync" style="margin-top:6px;">Sincronizado com o banco de dados.</p>
+        </div>
+        <div class="auth-user-actions">
+          <button type="button" class="btn btn-secondary" id="btn-force-sync">Sincronizar Agora</button>
+          <button type="button" class="btn btn-danger" id="btn-auth-logout">Sair da Conta</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts (non-module so it works cleanly both over HTTP and file://) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="data/countries.js"></script>
+  <script src="audio.js"></script>
+  <script src="supabase-sync.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
